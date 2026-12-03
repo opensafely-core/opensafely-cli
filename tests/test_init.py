@@ -11,8 +11,8 @@ from tests.test_pull import expect_local_images
 @pytest.mark.parametrize(
     ("version_info", "expected_message"),
     [
-        ((3, 9), "older than Python 3.10"),
-        ((3, 10), None),
+        ((3, 9), "older than Python 3.11"),
+        ((3, 10), "older than Python 3.11"),
         ((3, 11), None),
         ((3, 12), None),
         ((3, 13), None),
