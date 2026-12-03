@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import warnings
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from opensafely import (
@@ -56,7 +56,7 @@ def should_version_check():
     if not VERSION_FILE.exists():
         return True
 
-    four_hours_ago = datetime.now(tz=timezone.utc) - timedelta(hours=4)
+    four_hours_ago = datetime.now(tz=UTC) - timedelta(hours=4)
 
     return VERSION_FILE.stat().st_mtime < four_hours_ago.timestamp()
 
@@ -67,10 +67,10 @@ def update_version_check():
 
 
 def warn_if_unsupported_python_version():
-    if sys.version_info < (3, 10):  # noqa: UP036
+    if sys.version_info < (3, 11):  # noqa: UP036
         print(
             "Warning: The installed Python version being used to run the OpenSAFELY "
-            "CLI is older than Python 3.10 and has reached end of life.\n"
+            "CLI is older than Python 3.11 and has reached end of life.\n"
             "\n"
             "This installed version of the OpenSAFELY CLI will continue to run, but "
             "you will no longer receive new versions of the OpenSAFELY CLI.\n"
@@ -87,7 +87,7 @@ def warn_if_unsupported_python_version():
             "This installed version of the OpenSAFELY CLI will continue to run, but "
             "you may encounter unexpected behaviour.\n"
             "\n"
-            "Please use Python 3.10 to 3.13 to ensure the OpenSAFELY CLI works "
+            "Please use Python 3.11 to 3.13 to ensure the OpenSAFELY CLI works "
             "correctly.\n",
             file=sys.stderr,
         )
