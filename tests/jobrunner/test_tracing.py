@@ -33,14 +33,13 @@ def test_setup_default_tracing_console(monkeypatch):
 def test_setup_default_tracing_otlp_defaults(monkeypatch):
     env = {"OTEL_EXPORTER_OTLP_HEADERS": "'foo=bar'"}
     monkeypatch.setattr(os, "environ", env)
-    monkeypatch.setattr(trace_exporter, "environ", env)
     provider = tracing.setup_default_tracing(set_global=False)
     assert provider.resource.attributes["service.name"] == "opensafely-run"
 
     exporter = provider._active_span_processor._span_processors[0].span_exporter
     assert isinstance(exporter, trace_exporter.OTLPSpanExporter)
     assert exporter._endpoint == "https://api.honeycomb.io/v1/traces"
-    assert exporter._headers == {"foo": "bar"}
+    assert exporter._client._headers["foo"] == "bar"
     assert env["OTEL_EXPORTER_OTLP_ENDPOINT"] == "https://api.honeycomb.io"
 
 
@@ -51,7 +50,6 @@ def test_setup_default_tracing_otlp_with_env(monkeypatch):
         "OTEL_EXPORTER_OTLP_ENDPOINT": "https://endpoint",
     }
     monkeypatch.setattr(os, "environ", env)
-    monkeypatch.setattr(trace_exporter, "environ", env)
     provider = tracing.setup_default_tracing(set_global=False)
     assert provider.resource.attributes["service.name"] == "service"
 
@@ -59,7 +57,7 @@ def test_setup_default_tracing_otlp_with_env(monkeypatch):
 
     assert isinstance(exporter, trace_exporter.OTLPSpanExporter)
     assert exporter._endpoint == "https://endpoint/v1/traces"
-    assert exporter._headers == {"foo": "bar"}
+    assert exporter._client._headers["foo"] == "bar"
 
 
 def test_trace_attributes(db):
