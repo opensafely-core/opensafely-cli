@@ -176,7 +176,7 @@ def fetch_codelist(codelist):
         )
     codelist.filename.write_bytes(response.content)
     return (
-        datetime.datetime.now(tz=datetime.timezone.utc),
+        datetime.datetime.now(tz=datetime.UTC),
         hash_bytes(response.content),
     )
 

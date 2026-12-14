@@ -675,10 +675,7 @@ def set_code(
         # confirmations in the logs that it is still running. The below will
         # log approximately once every 10 minutes.
         if (
-            datetime.datetime.fromtimestamp(
-                timestamp_s, tz=datetime.timezone.utc
-            ).minute
-            % 10
+            datetime.datetime.fromtimestamp(timestamp_s, tz=datetime.UTC).minute % 10
             == 0
         ):
             log.info(job.status_message, extra={"status_code": job.status_code})

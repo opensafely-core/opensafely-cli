@@ -350,7 +350,7 @@ def timestamp_to_isoformat(ts):
     if ts is None:
         return None
     return (
-        datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc)
+        datetime.datetime.fromtimestamp(ts, tz=datetime.UTC)
         .isoformat()
         .replace("+00:00", "Z")
     )
@@ -358,9 +358,7 @@ def timestamp_to_isoformat(ts):
 
 def isoformat_to_timestamp(string):
     return int(
-        datetime.datetime.fromisoformat(string.rstrip("Z") + "+00:00")
-        .astimezone(datetime.timezone.utc)
-        .timestamp()
+        datetime.datetime.fromisoformat(string).astimezone(datetime.UTC).timestamp()
     )
 
 

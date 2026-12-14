@@ -1,6 +1,6 @@
 import os
 import warnings
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -11,8 +11,8 @@ from tests.test_pull import expect_local_images
 @pytest.mark.parametrize(
     ("version_info", "expected_message"),
     [
-        ((3, 9), "older than Python 3.10"),
-        ((3, 10), None),
+        ((3, 9), "older than Python 3.11"),
+        ((3, 10), "older than Python 3.11"),
         ((3, 11), None),
         ((3, 12), None),
         ((3, 13), None),
@@ -44,7 +44,7 @@ def test_should_version_check():
     opensafely.update_version_check()
     assert opensafely.should_version_check() is False
 
-    timestamp = (datetime.now(tz=timezone.utc) - timedelta(hours=5)).timestamp()
+    timestamp = (datetime.now(tz=UTC) - timedelta(hours=5)).timestamp()
     os.utime(opensafely.VERSION_FILE, (timestamp, timestamp))
 
     assert opensafely.should_version_check() is True
