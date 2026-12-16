@@ -12,7 +12,7 @@ jobs:
   tests:
     strategy:
       matrix:
-        os: [ubuntu-22.04, windows-2022]
+        os: [ubuntu-22.04, windows-2022, macos-26-intel, macos-26]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     runs-on: ${{ matrix.os }}
     name: Run test suite
@@ -40,4 +40,10 @@ jobs:
         run: |
           # windows powershell: set to executable w/o version, as it doesn't have one on windows
           $Env:PYTHON_VERSION = "python"
+          just test-no-docker -vvv
+
+      - name: Run tests on macOS
+        if: ${{ startsWith(matrix.os, 'macos-') }}
+        run: |
+          export PYTHON_VERSION=python${{ matrix.python-version }}
           just test-no-docker -vvv
