@@ -42,6 +42,8 @@ jobs:
           install-uv: true
 
       - name: Run tests
+        shell: bash
         env:
           PYTHON_VERSION: python
-        run: just ${{ matrix.platform.test-target }} -vvv
+          TEST_TARGET: ${{ matrix.platform.test-target }}
+        run: just "$TEST_TARGET" -vvv
