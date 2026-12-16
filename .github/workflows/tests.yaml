@@ -9,24 +9,17 @@ concurrency:
 permissions: {}
 
 jobs:
-  tests:
+  ubuntu:
+    name: Ubuntu
+    runs-on: ubuntu-22.04
     strategy:
+      fail-fast: true
       matrix:
-        platform:
-          - os: ubuntu-22.04
-            test-target: test
-          - os: windows-2022
-            test-target: test-no-docker
-          - os: macos-26-intel
-            test-target: test-no-docker
-          - os: macos-26
-            test-target: test-no-docker
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-
-    runs-on: ${{ matrix.platform.os }}
-
-    name: Run test suite
-    steps:
+        python-version:
+          &python-versions ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    env:
+      TEST_TARGET: test
+    steps: &test-steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,5 +38,27 @@ jobs:
         shell: bash
         env:
           PYTHON_VERSION: python
-          TEST_TARGET: ${{ matrix.platform.test-target }}
         run: just "$TEST_TARGET" -vvv
+
+  windows:
+    name: Windows
+    runs-on: windows-2022
+    strategy:
+      fail-fast: true
+      matrix:
+        python-version: *python-versions
+    env:
+      TEST_TARGET: test-no-docker
+    steps: *test-steps
+
+  macos:
+    name: macOS
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [macos-26-intel, macos-26]
+        python-version: *python-versions
+    env:
+      TEST_TARGET: test-no-docker
+    steps: *test-steps
