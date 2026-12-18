@@ -16,7 +16,9 @@ from tests.test_pull import expect_local_images
         ((3, 11), None),
         ((3, 12), None),
         ((3, 13), None),
-        ((3, 14), "newer than Python 3.13"),
+        ((3, 14), None),
+        ((3, 15), None),
+        ((3, 16), "newer than Python 3.15"),
     ],
 )
 def test_warn_if_unsupported_python_version(
