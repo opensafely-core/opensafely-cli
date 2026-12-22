@@ -9,35 +9,56 @@ concurrency:
 permissions: {}
 
 jobs:
-  tests:
+  ubuntu:
+    name: Ubuntu
+    runs-on: ubuntu-22.04
     strategy:
+      fail-fast: true
       matrix:
-        os: [ubuntu-22.04, windows-2022]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-    runs-on: ${{ matrix.os }}
-    name: Run test suite
-    steps:
+        python-version:
+          &python-versions ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    env:
+      TEST_TARGET: test
+    steps: &test-steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.59.0"
       - name: Setup tools
         uses: opensafely-core/setup-action@fc0f6e03d1a6fe8c53ff686b310dd08be072b8c8 # v1.9.0
         with:
           python-version: ${{ matrix.python-version }}
           install-uv: true
 
-      - name: Run tests on ${{ matrix.os }}
-        if: ${{ matrix.os == 'ubuntu-22.04' }}
-        run: |
-          export PYTHON_VERSION=python${{ matrix.python-version }}
-          just test -vvv
+      - name: Run tests
+        shell: bash
+        env:
+          PYTHON_VERSION: python
+        run: just "$TEST_TARGET" -vvv
 
-      - name: Run tests on windows
-        if: ${{ matrix.os == 'windows-2022' }}
-        run: |
-          # windows powershell: set to executable w/o version, as it doesn't have one on windows
-          $Env:PYTHON_VERSION = "python"
-          just test-no-docker -vvv
+  windows:
+    name: Windows
+    runs-on: windows-2022
+    strategy:
+      fail-fast: true
+      matrix:
+        python-version: *python-versions
+    env:
+      TEST_TARGET: test-no-docker
+    steps: *test-steps
+
+  macos:
+    name: macOS
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [macos-26-intel, macos-26]
+        python-version: *python-versions
+    env:
+      TEST_TARGET: test-no-docker
+    steps: *test-steps
